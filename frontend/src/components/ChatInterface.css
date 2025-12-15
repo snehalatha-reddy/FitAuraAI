@@ -1,0 +1,511 @@
+@import './CustomLogo.css';
+
+.app-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100vw;
+    position: relative;
+    overflow: hidden;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Hero / Logo Section */
+.hero-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.5s ease-in-out;
+    margin-bottom: 2rem;
+    z-index: 10;
+    position: relative;
+}
+
+.hero-section.minimized {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    flex-direction: row;
+    margin: 0;
+    gap: 1rem;
+    align-items: center;
+    justify-content: flex-start;
+    width: auto;
+}
+
+.hero-section.minimized .subtitle,
+.hero-section.minimized .mesh-container {
+    display: none;
+}
+
+.hero-section.minimized .logo-container {
+    margin-bottom: 0;
+}
+
+h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    background: linear-gradient(to right, #fff, var(--accent-color));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin: 0;
+    text-shadow: 0 0 30px rgba(6, 182, 212, 0.3);
+}
+
+.subtitle {
+    font-family: monospace;
+    color: var(--text-secondary);
+    letter-spacing: 2px;
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+    text-transform: uppercase;
+    opacity: 0.8;
+}
+
+/* Mesh Animation */
+/* Mesh Animation */
+.mesh-container {
+    position: relative;
+    width: 320px;
+    height: 320px;
+    margin-top: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Outer orbit line */
+.orbit-circle.outer {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    /* Faint solid line like image */
+    border-radius: 50%;
+    /* No rotation for the circle itself if we want fixed positions, or slow rotate */
+    /* flexible here, but image implies static structure with potentially moving bits. 
+       Let's keep it static for the ring to match the "spokes" logic, 
+       or if we spin, we spin everything. The image looks like a HUD. 
+       Let's keep spin but very slow. */
+    animation: spin 60s linear infinite;
+}
+
+/* Dashed inner ring or spokes connecting to center? 
+   The image has dashed lines from center to icons. 
+   We can simulate this with pseudo-elements on the icons or a separate SVG.
+   CSS only: radial gradients or multiple divs. 
+   Let's add a "spokes" container. */
+
+.orbit-icon {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    background: #0f172a;
+    /* Dark background matching bg */
+    border: 1px solid rgba(6, 182, 212, 0.3);
+    /* Cyan tint border */
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #e2e8f0;
+    box-shadow: 0 0 10px rgba(6, 182, 212, 0.1);
+    z-index: 2;
+}
+
+/* Add dashed lines pointing to center for each icon */
+.orbit-icon::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 150px;
+    /* Distance to center roughly */
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, rgba(6, 182, 212, 0.3) 50%, transparent 100%);
+    border-top: 1px dashed rgba(6, 182, 212, 0.3);
+    z-index: -1;
+    transform-origin: 0 0;
+    /* This is tricky to rotate correctly from inside the icon which is spinning.
+       Better approach: The circle spins, the icons spin with it. 
+       If we want "spokes", they should be part of the spinning container. */
+    display: none;
+    /* Simplifying for now, using the orbit line */
+}
+
+/* Specific positions matching a 5-point star/pentagon */
+/* 360 / 5 = 72 degrees apart */
+/* 1: Top (0deg) - Salad */
+/* 2: Top Right (72deg) - Muscle */
+/* 3: Bottom Right (144deg) - Meditation */
+/* 4: Bottom Left (216deg) - Sleep */
+/* 5: Top Left (288deg) - Fire */
+
+.icon-1 {
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.icon-2 {
+    top: 31%;
+    right: 2%;
+    transform: translate(50%, -50%);
+}
+
+.icon-3 {
+    bottom: 18%;
+    right: 18%;
+    transform: translate(50%, 50%);
+}
+
+.icon-4 {
+    bottom: 18%;
+    left: 18%;
+    transform: translate(-50%, 50%);
+}
+
+.icon-5 {
+    top: 31%;
+    left: 2%;
+    transform: translate(-50%, -50%);
+}
+
+.center-pulse {
+    position: relative;
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #22d3ee 0%, #3b82f6 100%);
+    /* Cyan to Blue gradient orb */
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 30px rgba(6, 182, 212, 0.4);
+    z-index: 10;
+}
+
+/* Inner heart container to be white/pink */
+.center-pulse::after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: inherit;
+    filter: blur(10px);
+    opacity: 0.5;
+    z-index: -1;
+    animation: pulse-glow 3s infinite;
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Counter-rotate icons so they stay upright while orbit spins? 
+   If orbit spins, icons rotate. 
+   If we want icons upright, we need animation: spin-reverse. */
+.orbit-icon>* {
+    animation: spin-reverse 60s linear infinite;
+}
+
+@keyframes spin-reverse {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(-360deg);
+    }
+}
+
+@keyframes pulse-glow {
+
+    0%,
+    100% {
+        opacity: 0.5;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.8;
+        transform: scale(1.1);
+    }
+}
+
+/* Chat Interface */
+.chat-interface {
+    flex: 1;
+    width: 100%;
+    max-width: 900px;
+    display: none;
+    /* Hidden initially */
+    flex-direction: column;
+    padding: 80px 20px 100px 20px;
+    /* Top padding for header, bottom for input */
+    overflow: hidden;
+    position: relative;
+    z-index: 5;
+}
+
+.chat-interface.active {
+    display: flex;
+}
+
+.messages-scroll {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding-right: 10px;
+}
+
+.message-wrapper {
+    display: flex;
+    width: 100%;
+    opacity: 0;
+    animation: slideUp 0.4s forwards;
+}
+
+.message-wrapper.user {
+    justify-content: flex-end;
+}
+
+.message-wrapper.ai {
+    justify-content: flex-start;
+}
+
+.message-bubble {
+    max-width: 80%;
+    padding: 1.2rem 1.5rem;
+    border-radius: 20px;
+    font-size: 1rem;
+    line-height: 1.6;
+    position: relative;
+    backdrop-filter: blur(10px);
+}
+
+.message-wrapper.user .message-bubble {
+    background: rgba(6, 182, 212, 0.2);
+    border: 1px solid rgba(6, 182, 212, 0.3);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+}
+
+.message-wrapper.ai .message-bubble {
+    background: rgba(30, 41, 59, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    color: #e2e8f0;
+    border-bottom-left-radius: 4px;
+}
+
+/* Input Section */
+.input-section {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 20px 40px 20px;
+    z-index: 20;
+    background: linear-gradient(to top, var(--bg-color) 40%, transparent);
+    /* More opaque at bottom */
+}
+
+.quick-suggestions-row {
+    display: none;
+    /* Hide for now as per image request which is cleaner */
+}
+
+.glass-input-wrapper {
+    width: 100%;
+    max-width: 700px;
+    height: 70px;
+    /* Taller */
+    background: rgba(15, 23, 42, 0.8);
+    /* Darker */
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    /* Less rounded, more like a card pill */
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(12px);
+    transition: all 0.3s ease;
+}
+
+.glass-input-wrapper:focus-within {
+    border-color: var(--accent-color);
+    box-shadow: 0 0 20px rgba(6, 182, 212, 0.2);
+}
+
+.input-icon {
+    color: var(--text-secondary);
+    margin-right: 12px;
+}
+
+.glass-input-wrapper input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-size: 1.1rem;
+    outline: none;
+}
+
+.glass-input-wrapper input::placeholder {
+    color: rgba(148, 163, 184, 0.5);
+}
+
+.send-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.6);
+    transition: all 0.3s ease;
+}
+
+.send-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    transform: none;
+    /* simple hover */
+}
+
+.send-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Markdown Styles Override for Dark Mode */
+.message-bubble h1,
+.message-bubble h2,
+.message-bubble h3 {
+    color: var(--accent-color);
+}
+
+.message-bubble strong {
+    color: #fff;
+}
+
+.message-bubble ul,
+.message-bubble ol {
+    color: var(--text-secondary);
+}
+
+.message-bubble a {
+    color: var(--accent-color) !important;
+}
+
+.logo-container {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.user-menu-container {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 100;
+}
+
+.user-avatar-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--accent-color);
+    border: none;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-weight: 600;
+    font-size: 0.9rem;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.user-avatar-btn:hover {
+    opacity: 0.9;
+    transform: none;
+}
+
+.user-dropdown {
+    position: absolute;
+    top: 50px;
+    right: 0;
+    background: var(--bg-color);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 0.5rem;
+    min-width: 150px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    backdrop-filter: blur(10px);
+}
+
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.8rem 1rem;
+    color: var(--text-primary);
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+    text-align: left;
+    font-size: 0.9rem;
+    width: 100%;
+}
+
+.dropdown-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.dropdown-item.logout {
+    color: #ef4444;
+}
+
+.dropdown-item.logout:hover {
+    background: rgba(239, 68, 68, 0.1);
+}

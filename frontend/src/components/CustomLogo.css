@@ -1,0 +1,36 @@
+.custom-logo-wrapper {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    /* Darker background to make the neon pop, or keep the gradient if user liked it. 
+       User said "no need the white background part... make it transparent".
+       If I use multiply, I need a light background for the dark logo to show up.
+       If I want neon, usually that looks best on dark.
+       But the logo itself is dark grey/green. 
+       Let's stick to the previous gradient but maybe slightly tweaked, 
+       and use multiply for transparency + drop-shadow for neon. */
+    background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    box-shadow: 0 0 20px rgba(6, 182, 212, 0.3);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.custom-logo {
+    width: 110%;
+    /* Zoom in slightly to cut off edges if needed */
+    height: 110%;
+    object-fit: cover;
+    mix-blend-mode: multiply;
+    /* Makes white transparent */
+    filter: drop-shadow(0 0 5px rgba(57, 255, 20, 0.6));
+    /* Neon green glow */
+}
+
+/* Adjust minimized state */
+.hero-section.minimized .custom-logo-wrapper {
+    width: 40px;
+    height: 40px;
+}
